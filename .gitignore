@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.venv/
+build/
+dist/
+backups/
+
+# Excel (libro original, exportaciones de horas, archivos temporales de Excel)
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+*.xltx
+*.xltm
+~$*
+
+# Editor, Windows y configuración local
+.vscode/
+.idea/
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+*.log
