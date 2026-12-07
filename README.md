@@ -77,7 +77,7 @@ Las contraseñas nunca se guardan en texto: se guarda solo un *hash* PBKDF2-SHA2
 - **Cerrar mes** archiva un mes ya terminado (por ejemplo, noviembre a partir del 1 de diciembre): sus turnos salen de *Turnos* y queda guardado el total de horas de cada trabajador.
 - Quien trabajó **menos de 210 horas** en el mes aparece en rojo con la observación *"No trabajó todas sus horas"*.
 - *Ver*: **Por mes**, **Por trabajador** o **Con observación**.
-- **Exportar semana a Excel** guarda un `.xlsx` con las horas de cada trabajador en la semana actual (de lunes a domingo): una columna por día, el total y la observación si no llegó a **42 horas**. Las horas se ven como `8:30` y se pueden sumar en Excel.
+- **Exportar semana a Excel** pregunta qué semana exportar (de lunes a domingo): la semana actual, que viene elegida, o cualquier semana anterior con turnos. Guarda un `.xlsx` con las horas de cada trabajador: una columna por día, el total y la observación si no llegó a **42 horas**. Las horas se ven como `8:30` y se pueden sumar en Excel.
 
 ### Reglas de los turnos
 

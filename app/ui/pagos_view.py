@@ -5,7 +5,7 @@ Solo se manejan horas: lo relacionado con pagos (salario, valor hora, bonificaci
 ya no se muestra. La base y app/pagos.py lo conservan; los turnos se guardan en la tabla `pago` y, al editar,
 los campos ocultos mantienen su valor.
 """
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
@@ -316,16 +316,24 @@ class PagosView(QTabWidget):
                                                      self.lbl_mensual], top)
 
     def _exportar_excel(self):
-        """Horas de cada trabajador en la semana actual (lunes a domingo) a un archivo .xlsx."""
+        """Horas de cada trabajador en la semana elegida (lunes a domingo) a un archivo .xlsx."""
+        actual = exportar.lunes_de(date.today())
+        opciones = [(("Esta semana · " if lunes == actual else "") + exportar.etiqueta_semana(lunes), lunes.isoformat())
+                    for lunes in pagos.semanas_exportables(self.conn)]
+        d = pedir(self, "Exportar semana a Excel", [("lunes", "Semana", "combo", opciones)],
+                  {"lunes": actual.isoformat()})
+        if not d:
+            return
+        dia = date.fromisoformat(d["lunes"])
         destino = Path.home() / "Documents"
         destino = destino if destino.is_dir() else Path.home()
         ruta, _ = QFileDialog.getSaveFileName(self, "Guardar horas de la semana",
-                                              str(destino / exportar.nombre_archivo()), "Libro de Excel (*.xlsx)")
+                                              str(destino / exportar.nombre_archivo(dia)), "Libro de Excel (*.xlsx)")
         if not ruta:
             return
         if not ruta.lower().endswith(".xlsx"):
             ruta += ".xlsx"
-        ok, guardado = intentar(self, exportar.exportar_horas_semana, self.conn, ruta)
+        ok, guardado = intentar(self, exportar.exportar_horas_semana, self.conn, ruta, dia)
         if ok and confirmar(self, f"Se guardó:\n{guardado}\n\n¿Abrir el archivo ahora?"):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(guardado)))
 
