@@ -1,4 +1,4 @@
-"""Exportación a Excel (.xlsx, con openpyxl): horas de cada trabajador en la semana actual (lunes a domingo).
+"""Exportación a Excel (.xlsx, con openpyxl): horas de cada trabajador en una semana (lunes a domingo).
 Los datos salen de pagos.horas_semana; aquí solo se arma el archivo.
 
 Las horas se escriben como duraciones de Excel (fracción de día con formato [h]:mm): se ven como 8:30 y
@@ -32,6 +32,13 @@ def etiqueta_dia(d: date) -> str:
     return f"{_DIAS[d.weekday()]} {_fecha_corta(d)}"
 
 
+def etiqueta_semana(dia: date) -> str:
+    """Semana (lunes a domingo) que contiene 'dia': 'Lun 30 nov al Dom 6 dic 2026'"""
+    lunes = lunes_de(dia)
+    domingo = lunes + timedelta(days=6)
+    return f"{etiqueta_dia(lunes)} al {etiqueta_dia(domingo)} {domingo.year}"
+
+
 def duracion(horas: float) -> float:
     """Horas -> valor de Excel (fracción de día), redondeado al minuto para que 8:30 no se vea 8:29."""
     return round(horas * 60) / (24 * 60)
@@ -57,7 +64,7 @@ def exportar_horas_semana(conn, ruta, dia=None, ahora=None) -> Path:
     ws = wb.active
     ws.title = f"Semana {dias[0]:%Y-%m-%d}"
 
-    ws["A1"] = f"Horas de la semana: {etiqueta_dia(dias[0])} al {etiqueta_dia(dias[-1])} {dias[-1].year}"
+    ws["A1"] = f"Horas de la semana: {etiqueta_semana(dias[0])}"
     ws["A1"].font = _TITULO
     ws["A2"] = (f"Generado el {ahora:%Y-%m-%d %H:%M} · Mínimo semanal: {db.HORAS_SEMANA}:00 h · "
                 "Cada turno cuenta en su día de entrada; los turnos abiertos todavía no se incluyen.")

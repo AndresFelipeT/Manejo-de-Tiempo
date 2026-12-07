@@ -508,6 +508,16 @@ def horas_semana(conn, dia=None):
     return {"dias": dias, "filas": filas}
 
 
+def semanas_exportables(conn, hoy=None):
+    """Lunes de las semanas que se pueden exportar a Excel: la actual y todas las que tienen turnos (de cualquier
+    mes, cerrado o no), de la más reciente a la más antigua."""
+    hoy = hoy or date.today()
+    lunes = {date.fromisoformat(r[0]) for r in conn.execute(
+        """SELECT DISTINCT date(fecha, 'weekday 0', '-6 days') AS lunes FROM pago WHERE lunes IS NOT NULL""")}
+    lunes.add(hoy - timedelta(days=hoy.weekday()))
+    return sorted(lunes, reverse=True)
+
+
 def turnos_mensuales(conn, mes=None, empleado_id=None, solo_observacion=False):
     """Totales archivados, ordenados por mes y por ID. Filtros: un mes ('YYYY-MM'), un trabajador,
     o solo los que tienen observación."""

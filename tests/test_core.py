@@ -586,6 +586,30 @@ class ExportarTest(unittest.TestCase):
             self.assertEqual(minutos(ws["J8"].value), (42 * 60) + 30 + (41 * 60 + 59))
             self.assertEqual(ws.freeze_panes, "C5")
 
+    def test_elegir_semana(self):
+        import os, tempfile
+        from datetime import date
+        from openpyxl import load_workbook
+        from app import exportar
+        d = date
+        # la semana actual y las que tienen turnos (el domingo 29 nov es de la semana del 23), la más reciente primero
+        self.assertEqual(pagos.semanas_exportables(self.c, self.hoy), [d(2026, 12, 7), d(2026, 11, 30), d(2026, 11, 23)])
+        self.assertEqual(pagos.semanas_exportables(self.c, d(2026, 12, 27))[0], d(2026, 12, 21))   # actual sin turnos
+        vacia = conectar(":memory:")
+        self.assertEqual(pagos.semanas_exportables(vacia, self.hoy), [d(2026, 11, 30)])   # base sin turnos
+        vacia.close()
+        self.assertEqual(exportar.etiqueta_semana(self.hoy), "Lun 30 nov al Dom 6 dic 2026")
+        self.assertEqual(exportar.etiqueta_semana(d(2026, 12, 30)), "Lun 28 dic al Dom 3 ene 2027")   # cambio de año
+        # exportar una semana anterior
+        semana = d(2026, 11, 23)
+        self.assertEqual(exportar.nombre_archivo(semana), "Horas_semana_2026-11-23.xlsx")
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = exportar.exportar_horas_semana(self.c, os.path.join(carpeta, "x.xlsx"), semana)
+            ws = load_workbook(ruta).active
+            self.assertEqual(ws["A1"].value, "Horas de la semana: Lun 23 nov al Dom 29 nov 2026")
+            ana = [c.value for c in ws[5]]
+            self.assertEqual((ana[1], ana[8].total_seconds() / 3600), ("Ana", 8))   # solo el domingo 29
+
     def test_no_se_puede_guardar(self):
         import tempfile
         from app import exportar
